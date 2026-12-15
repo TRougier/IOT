@@ -1,10 +1,10 @@
-# TrackGarden — Documentation technique : partie piège photo
+# TrackGarden — Documentation technique : le piège photo
 
 ## 1. Ce que nous avons construit
 
-TrackGarden est une application mobile où l'on collectionne les animaux de son jardin, un peu comme dans Pokémon GO. Ma partie est le **piège photo** : l'objet connecté qui repère un animal dans le jardin, le prend en photo, le reconnaît, puis l'envoie à l'application.
+TrackGarden est une application mobile où l'on collectionne les animaux de son jardin, un peu comme dans Pokémon GO. Le **piège photo** est l'objet connecté du projet : il repère un animal, le prend en photo, le reconnaît, puis l'envoie à l'application.
 
-L'application mobile et le serveur (API) ont été faits par l'autre membre du groupe. Nos deux parties communiquent par des messages MQTT dont le format a été fixé ensemble.
+Le projet comprend trois éléments : le piège photo, un serveur (API) qui enregistre les captures, et l'application mobile qui les affiche. Ils communiquent par des messages MQTT.
 
 ## 2. Le fonctionnement en bref
 
@@ -37,7 +37,7 @@ Pour commencer simplement, nous avons fait le piège entièrement sur le Mac ave
 
 ### Étape 2 : une vraie caméra autonome avec l'ESP32
 
-Nous avons ensuite écrit le programme de la carte ESP32 pour qu'elle fonctionne seule dans le jardin, sans être branchée au Mac. Au démarrage, elle se connecte au Wi-Fi, récupère l'heure sur Internet pour dater les photos, puis se connecte au broker MQTT. Ensuite, en boucle, elle compare chaque image à la précédente. Pour éviter les fausses alertes, le mouvement doit être vu sur deux images d'affilée, et elle attend 10 secondes entre deux photos.
+Nous avons ensuite écrit le programme de la carte ESP32 pour qu'elle fonctionne seule : il suffit de l'alimenter en USB et de lui donner un accès Wi-Fi. Au démarrage, elle se connecte au Wi-Fi, récupère l'heure sur Internet pour dater les photos, puis se connecte au broker MQTT. Ensuite, en boucle, elle compare chaque image à la précédente. Pour éviter les fausses alertes, le mouvement doit être vu sur deux images d'affilée, et elle attend 10 secondes entre deux photos.
 
 Une petite page web (adresse de la carte suivie de /photo) permet de voir ce que filme la caméra, pour bien la viser.
 
@@ -68,7 +68,7 @@ Toutes les communications sont chiffrées (TLS) et la caméra vérifie qu'elle p
 
 Pour chaque animal reconnu, le Mac publie un petit message sur le sujet MQTT trackgarden/captures. Il contient le nom de l'espèce, le pourcentage de confiance, l'adresse de la photo et de sa miniature sur Cloudinary, la date de la prise de vue et le nom de la caméra. La photo elle-même n'est pas dans le message, seulement son adresse.
 
-Le serveur de l'autre membre du groupe est abonné à ce sujet : il enregistre chaque capture dans sa base de données, et l'application les affiche. Nous avons vérifié qu'un message envoyé était bien enregistré en moins d'une seconde.
+Le serveur (API) est abonné à ce sujet : il enregistre chaque capture dans sa base de données, et l'application les affiche. Nous avons vérifié qu'un message envoyé était bien enregistré en moins d'une seconde.
 
 ## 6. Comment le lancer
 

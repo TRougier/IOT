@@ -52,6 +52,10 @@ const char* MQTT_MOT_DE_PASSE = SECRET_MQTT_MOT_DE_PASSE;  // voir secrets.h
 // ensuite le résultat sur « trackgarden/captures » (lu par l'API et l'appli).
 const char* MQTT_TOPIC = "trackgarden/a-classer";
 const char* SENSOR_ID = "esp32-cam-01";       // nom de ce piège dans la base
+// État du piège, affiché par l'appli (via l'API) : « online » à la connexion,
+// « offline » publié par le broker lui-même si le piège disparaît (dernière volonté).
+const char* MQTT_TOPIC_ETAT = "trackgarden/etat/piege-1";
+const unsigned long DELAI_RECONNEXION = 5000;  // ms entre deux essais de reconnexion
 
 // ---------- Certificats (sécurité) ----------
 // Pour être sûr de parler au VRAI broker et au VRAI Cloudinary (et pas à un
@@ -396,8 +400,14 @@ bool connecterMqtt() {
   }
   // Chaque client doit avoir un identifiant unique sur le broker
   String identifiant = "trackgarden-esp32-" + String(random(0xffff), HEX);
-  if (mqtt.connect(identifiant.c_str(), MQTT_UTILISATEUR, MQTT_MOT_DE_PASSE)) {
+  // Dernière volonté (LWT) : si le piège coupe sans prévenir (courant, Wi-Fi),
+  // le broker publie lui-même « offline » sur le topic d'état (QoS 1, retenu).
+  if (mqtt.connect(identifiant.c_str(), MQTT_UTILISATEUR, MQTT_MOT_DE_PASSE,
+                   MQTT_TOPIC_ETAT, 1, true, "offline")) {
     Serial.println("MQTT : connecté au broker.");
+    // « online » retenu : l'API le reçoit même si elle s'abonne plus tard
+    mqtt.publish(MQTT_TOPIC_ETAT, "online", true);
+    Serial.printf("MQTT : état « online » publié sur « %s ».\n", MQTT_TOPIC_ETAT);
     return true;
   }
   // 5 = non autorisé (mauvais utilisateur ou mot de passe)
@@ -540,6 +550,13 @@ void setup() {
 void loop() {
   serveur.handleClient();  // répond à la page /photo
   mqtt.loop();             // garde la connexion au broker active
+
+  // Rester connecté en permanence, pour que l'état « online » soit juste
+  static unsigned long dernierEssai = 0;
+  if (!mqtt.connected() && millis() - dernierEssai > DELAI_RECONNEXION) {
+    dernierEssai = millis();
+    connecterMqtt();
+  }
 
   camera_fb_t* photo = esp_camera_fb_get();
   if (!photo) {

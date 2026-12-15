@@ -1,14 +1,14 @@
-# TrackGarden — Dossier sécurité : partie piège photo
+# TrackGarden — Dossier sécurité : le piège photo
 
 ## 1. Périmètre
 
-Ce dossier couvre la partie **piège photo** :
+Ce dossier couvre le **piège photo** :
 - la caméra ESP32 (firmware) ;
 - les programmes Python du Mac (`main.py`, `classer.py`) ;
 - le broker MQTT EMQX ;
 - le stockage des photos sur Cloudinary.
 
-L'API (Render + MongoDB) et l'appli mobile sont traitées dans la partie du second développeur.
+La sécurité de l'API (Render + MongoDB) et de l'appli mobile est traitée à part.
 
 ---
 
@@ -16,7 +16,7 @@ L'API (Render + MongoDB) et l'appli mobile sont traitées dans la partie du seco
 
 | Élément | Pourquoi c'est sensible |
 |---|---|
-| **Photos** | Une caméra dans un jardin peut filmer des **personnes** (propriétaires, voisins, passants) : ce sont des données personnelles (RGPD). |
+| **Photos** | Une caméra peut filmer des **personnes** qui passent devant : ce sont des données personnelles (RGPD). |
 | **Clé secrète Cloudinary** (`API secret`) | Donne tous les droits sur le compte : lire, supprimer, remplacer toutes les photos. |
 | **Identifiants MQTT** | Permettent de lire les captures et d'en **publier de fausses** dans l'appli. |
 | **Mot de passe Wi-Fi** | Donne accès au réseau local. |
@@ -34,7 +34,7 @@ L'API (Render + MongoDB) et l'appli mobile sont traitées dans la partie du seco
 | 4 | Fuite des secrets via le code source | prise de contrôle des comptes | secrets dans `.env` exclu de Git ; aucune clé secrète dans l'ESP32 ni dans l'appli | faible |
 | 5 | Photo d'une personne diffusée | atteinte à la vie privée | **IA qui détecte les personnes** → photo supprimée, jamais envoyée à l'appli | moyen (voir 5.3) |
 | 6 | Accès aux photos par quelqu'un qui devine leur adresse | consultation de photos | **noms de fichiers aléatoires** (64 bits) | faible |
-| 7 | Vol de la caméra dans le jardin | extraction du mot de passe MQTT et Wi-Fi depuis la mémoire | aucune pour l'instant | **élevé** (voir 5.1) |
+| 7 | Vol de la caméra | extraction du mot de passe MQTT et Wi-Fi depuis la mémoire | aucune pour l'instant | **élevé** (voir 5.1) |
 | 8 | Envoi d'images sur Cloudinary par un inconnu | remplissage du compte | preset limité au dossier `trackgarden`, sans écrasement | moyen (voir 5.2) |
 | 9 | Accès à la page `/photo` de l'ESP32 | voir ce que filme la caméra | accessible seulement depuis le même réseau Wi-Fi | moyen (voir 5.4) |
 
@@ -163,7 +163,7 @@ Ils doivent être **changés avant la mise en service** (console EMQX, partage W
 
 ## 6. RGPD
 
-- Une caméra qui filme un jardin peut capter des personnes : leurs images sont des
+- Une caméra peut capter des personnes : leurs images sont des
   **données personnelles**.
 - Mesures prises :
   - **minimisation** : seules les photos d'animaux de la collection sont conservées ;

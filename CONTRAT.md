@@ -123,6 +123,19 @@ La **rareté n'est pas envoyée** : elle se déduit de `speciesSlug` (tableau pl
 
 ---
 
+## État du piège (en ligne / hors ligne)
+
+| | |
+|---|---|
+| Topic | `trackgarden/etat/piege-1` |
+| Message | `online` ou `offline` (texte simple, **retenu** par le broker) |
+
+- À chaque connexion au broker, l'ESP32 publie `online` (retain).
+- À la connexion, l'ESP32 déclare aussi un **message de dernière volonté** (LWT) :
+  `offline`, QoS 1, retain. S'il disparaît sans prévenir (courant coupé, Wi-Fi perdu),
+  le broker publie lui-même `offline`, environ 20 secondes plus tard.
+- Si la connexion tombe, l'ESP32 réessaie toutes les 5 secondes.
+
 ## Les espèces
 
 Ces slugs sont **exactement** ce qui est écrit dans `speciesSlug`.
