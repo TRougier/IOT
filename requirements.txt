@@ -1,0 +1,13 @@
+# Webcam + détection de mouvement
+opencv-python
+python-dotenv
+
+# IA CLIP en local
+torch
+transformers
+pillow
+
+# Envoi des captures : photo sur Cloudinary, message sur le broker MQTT
+cloudinary
+paho-mqtt
+certifi

@@ -1,0 +1,15 @@
+# Clés et réglages locaux : ne jamais les publier
+.env
+
+# Environnement Python
+.venv/
+__pycache__/
+
+# Photos enregistrées en local
+captures/
+
+# Mots de passe du firmware ESP32
+esp32_autonome/secrets.h
+
+# Fichiers système du Mac
+.DS_Store
